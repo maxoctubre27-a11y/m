@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CEREBRO 🧠 | Aprende jugando</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --primario:#4f46e5;
+  --secundario:#22c55e;
+  --fondo:#f9fafb;
+  --texto:#111827;
+  --card:#ffffff;
+}
+
+*{box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+
+body{
+  margin:0;
+  background:var(--fondo);
+  color:var(--texto);
+}
+
+header{
+  background:linear-gradient(90deg,var(--primario),#6366f1);
+  color:white;
+  padding:30px;
+  text-align:center;
+}
+
+header h1{
+  margin:0;
+  font-size:2.5em;
+}
+
+header p{
+  margin-top:10px;
+  font-size:1.2em;
+}
+
+main{
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+}
+
+.section{
+  background:var(--card);
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:30px;
+  box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.section h2{
+  margin-top:0;
+}
+
+input,select,button{
+  padding:10px;
+  font-size:1em;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:var(--primario);
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:.9;
+}
+
+.correcto{color:green;font-weight:bold}
+.incorrecto{color:red;font-weight:bold}
+
+footer{
+  text-align:center;
+  padding:20px;
+  color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🧠 CEREBRO</h1>
+  <p>Aprende, practica y mejora jugando</p>
+</header>
+
+<main>
+
+<!-- DOCENTE -->
+<div class="section">
+<h2>👩‍🏫 Zona del docente</h2>
+
+<label>Materia:</label>
+<select id="materia">
+  <option value="mate">Matemáticas</option>
+  <option value="espanol">Español</option>
+</select><br><br>
+
+<label>Ejercicio:</label><br>
+<input id="pregunta" placeholder="Ej: 6 x 7"><br><br>
+
+<label>Respuesta correcta:</label><br>
+<input id="respuesta"><br><br>
+
+<button onclick="agregarEjercicio()">Agregar ejercicio</button>
+<p id="mensajeDocente"></p>
+</div>
+
+<!-- ESTUDIANTE -->
+<div class="section">
+<h2>📘 Zona del estudiante</h2>
+
+<p id="ejercicioActual"></p>
+<input id="respuestaAlumno" placeholder="Tu respuesta"><br><br>
+
+<button onclick="revisar()">Revisar</button>
+<button onclick="nuevo()">Otro ejercicio</button>
+
+<p id="resultado"></p>
+<p id="explicacion"></p>
+</div>
+
+</main>
+
+<footer>
+  Proyecto educativo • Gratis • Seguro • Hecho con 💙
+</footer>
+
+<script>
+let ejercicios = JSON.parse(localStorage.getItem("ejercicios")) || [];
+let actual = null;
+
+function agregarEjercicio(){
+  const p = pregunta.value.trim();
+  const r = respuesta.value.trim();
+  const m = materia.value;
+
+  if(!p || !r){
+    mensajeDocente.textContent="Completa todo";
+    return;
+  }
+
+  ejercicios.push({p,r,m});
+  localStorage.setItem("ejercicios",JSON.stringify(ejercicios));
+  mensajeDocente.textContent="Ejercicio guardado ✅";
+  pregunta.value="";
+  respuesta.value="";
+}
+
+function nuevo(){
+  if(ejercicios.length===0){
+    ejercicioActual.textContent="No hay ejercicios todavía.";
+    return;
+  }
+  actual = ejercicios[Math.floor(Math.random()*ejercicios.length)];
+  ejercicioActual.textContent = "📝 "+actual.p;
+  resultado.textContent="";
+  explicacion.textContent="";
+  respuestaAlumno.value="";
+}
+
+function revisar(){
+  if(!actual)return;
+  if(respuestaAlumno.value.trim()===actual.r){
+    resultado.innerHTML="✅ ¡Muy bien! Correcto.";
+    explicacion.textContent="Excelente trabajo, sigue así.";
+  }else{
+    resultado.innerHTML="❌ No es correcto.";
+    explicacion.textContent="No pasa nada, revisa el ejercicio con calma y vuelve a intentar.";
+  }
+}
+
+nuevo();
+</script>
+
+</body>
+</html>
